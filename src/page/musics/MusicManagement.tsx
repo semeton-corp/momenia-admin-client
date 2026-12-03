@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { createMusic, getMusicCategories, getMusics, updateMusic, type Music, type MusicPayload } from "@/api/cms/musics";
 import { uploadObjectWithPresignedUrl } from "@/api/objects";
 import { queryKeys } from "@/api/query-keys";
+import { useRetryableCreate } from "@/api/use-retryable-create";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -255,8 +256,9 @@ export default function MusicManagement() {
     return () => document.removeEventListener("mousedown", handleMouseDown);
   }, []);
 
+  const createRequest = useRetryableCreate(createMusic);
   const createMutation = useMutation({
-    mutationFn: (payload: MusicPayload) => createMusic(payload),
+    mutationFn: createRequest.run,
     onSuccess: () => {
       toast.success("Music created");
       queryClient.invalidateQueries({ queryKey: queryKeys.musics.all });
@@ -287,6 +289,7 @@ export default function MusicManagement() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   const openCreate = () => {
+    createRequest.reset();
     setForm(emptyForm());
     setFormError("");
     setModal({ type: "create" });

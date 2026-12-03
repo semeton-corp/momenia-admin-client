@@ -38,8 +38,8 @@ export function getMusicById(id: string) {
   return apiClient.get<Music>(`/api/v1/musics/${id}`);
 }
 
-export function createMusic(payload: MusicPayload) {
-  return apiClient.post<Music>("/api/v1/musics", payload);
+export function createMusic(payload: MusicPayload, key: string) {
+  return apiClient.post<Music>("/api/v1/musics", payload, { headers: { "x-idempotency-key": key } });
 }
 
 export function updateMusic(id: string, payload: MusicPayload) {

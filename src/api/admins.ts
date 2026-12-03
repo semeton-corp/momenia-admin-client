@@ -25,8 +25,8 @@ export type GetAdminsResponse = {
   data: Admin[]
 }
 
-export function createAdminAccount(payload: CreateAdminPayload) {
-  return apiClient.post<Admin>("/api/v1/admins/register", payload)
+export function createAdminAccount(payload: CreateAdminPayload, key: string) {
+  return apiClient.post<Admin>("/api/v1/admins/register", payload, { headers: { "x-idempotency-key": key } })
 }
 
 export function getAdmins(params?: GetAdminsParams) {

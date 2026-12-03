@@ -81,8 +81,8 @@ export function getInvitationTemplateDetail(id: string) {
   return apiClient.get<InvitationTemplate>(`/api/v1/cms/invitation-templates/${id}`)
 }
 
-export function createInvitationTemplate(payload: CreateInvitationTemplatePayload) {
-  return apiClient.post<CreateInvitationTemplateResponse>("/api/v1/invitation-templates", payload)
+export function createInvitationTemplate(payload: CreateInvitationTemplatePayload, key: string) {
+  return apiClient.post<CreateInvitationTemplateResponse>("/api/v1/invitation-templates", payload, { headers: { "x-idempotency-key": key } })
 }
 
 export function updateInvitationTemplate(id: string, payload: CreateInvitationTemplatePayload) {

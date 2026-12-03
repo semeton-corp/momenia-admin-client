@@ -25,8 +25,8 @@ export function getInvitationTemplateDurationById(id: string) {
   return apiClient.get<InvitationTemplateDuration>(`/api/v1/invitation-template-durations/${id}`)
 }
 
-export function createInvitationTemplateDuration(payload: InvitationTemplateDurationPayload) {
-  return apiClient.post<InvitationTemplateDuration>("/api/v1/invitation-template-durations", payload)
+export function createInvitationTemplateDuration(payload: InvitationTemplateDurationPayload, key: string) {
+  return apiClient.post<InvitationTemplateDuration>("/api/v1/invitation-template-durations", payload, { headers: { "x-idempotency-key": key } })
 }
 
 export function updateInvitationTemplateDuration(id: string, payload: InvitationTemplateDurationPayload) {

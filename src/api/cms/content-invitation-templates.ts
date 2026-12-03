@@ -53,10 +53,12 @@ export function getContentInvitationTemplateFolderTree() {
 
 export function createContentInvitationTemplate(
   payload: CreateContentInvitationTemplatePayload,
+  key: string,
 ) {
   return apiClient.post<ContentInvitationTemplate>(
     "/api/v1/content-invitation-templates",
     payload,
+    { headers: { "x-idempotency-key": key } },
   );
 }
 
@@ -76,10 +78,12 @@ export function moveContentInvitationTemplate(
 export function createContentInvitationTemplateFolder(
   name: string,
   parentId: number | null,
+  key: string,
 ) {
   return apiClient.post<ContentInvitationTemplateFolder>(
     "/api/v1/content-invitation-template-folders",
     { name, parentId },
+    { headers: { "x-idempotency-key": key } },
   );
 }
 
