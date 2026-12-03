@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { createAdminAccount } from "@/api/admins"
 import { ApiError } from "@/api/http-client"
 import { queryKeys } from "@/api/query-keys"
+import { useRetryableCreate } from "@/api/use-retryable-create"
 
 export default function AddAdmin() {
   const navigate = useNavigate()
@@ -12,8 +13,9 @@ export default function AddAdmin() {
   const [email, setEmail] = useState("")
   const [error, setError] = useState("")
 
+  const createRequest = useRetryableCreate(createAdminAccount)
   const createMutation = useMutation({
-    mutationFn: createAdminAccount,
+    mutationFn: createRequest.run,
     onSuccess: () => {
       toast.success("Admin created successfully")
       queryClient.invalidateQueries({ queryKey: queryKeys.admins.all })

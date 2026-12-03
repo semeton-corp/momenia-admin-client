@@ -44,6 +44,7 @@ import {
 } from "@/api/cms/content-invitation-templates";
 import { uploadObjectWithPresignedUrl } from "@/api/objects";
 import { queryKeys } from "@/api/query-keys";
+import { useRetryableCreate } from "@/api/use-retryable-create";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -108,6 +109,12 @@ function getDescendantIds(
 export default function ContentInvitationTemplates() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadedFile = useRef<{ file: File; result: Awaited<ReturnType<typeof uploadObjectWithPresignedUrl>> } | null>(null);
+  const createRequest = useRetryableCreate(createContentInvitationTemplate);
+  const createFolderRequest = useRetryableCreate(
+    ({ name, parentId }: { name: string; parentId: number | null }, key: string) =>
+      createContentInvitationTemplateFolder(name, parentId, key),
+  );
   const [activeFolderId, setActiveFolderId] = useState<number | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
@@ -162,6 +169,8 @@ export default function ContentInvitationTemplates() {
   }, [moveFolderTarget, treeQuery.data]);
 
   const resetCreateForm = () => {
+    uploadedFile.current = null;
+    createRequest.reset();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setName("");
     setFile(null);
@@ -175,6 +184,7 @@ export default function ContentInvitationTemplates() {
   };
 
   const closeFolderForm = () => {
+    createFolderRequest.reset();
     setIsFolderFormOpen(false);
     setFolderTarget(null);
     setFolderName("");
@@ -187,11 +197,12 @@ export default function ContentInvitationTemplates() {
       file: mediaFile,
       folderId,
     }: CreatePayload) => {
-      const uploaded = await uploadObjectWithPresignedUrl(
-        mediaFile,
-        "content-invitation-template",
-      );
-      await createContentInvitationTemplate({
+      if (uploadedFile.current?.file !== mediaFile) {
+        const result = await uploadObjectWithPresignedUrl(mediaFile, "content-invitation-template");
+        uploadedFile.current = { file: mediaFile, result };
+      }
+      const uploaded = uploadedFile.current.result;
+      await createRequest.run({
         name: templateName,
         content: uploaded.key,
         contentType: uploaded.contentType,
@@ -222,7 +233,7 @@ export default function ContentInvitationTemplates() {
       folderName: string;
     }) =>
       id === null
-        ? createContentInvitationTemplateFolder(nextName, activeFolderId)
+        ? createFolderRequest.run({ name: nextName, parentId: activeFolderId })
         : updateContentInvitationTemplateFolder(id, nextName),
     onSuccess: async () => {
       toast.success(folderTarget ? "Folder renamed" : "Folder created");

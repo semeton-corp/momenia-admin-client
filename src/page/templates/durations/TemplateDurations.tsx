@@ -11,6 +11,7 @@ import {
   type InvitationTemplateDurationUnit,
 } from "@/api/cms/invitation-template-durations"
 import { queryKeys } from "@/api/query-keys"
+import { useRetryableCreate } from "@/api/use-retryable-create"
 import { cn } from "@/lib/utils"
 
 const UNIT_OPTIONS = ["day", "week", "month", "year"] as const
@@ -48,8 +49,9 @@ export default function TemplateDurations() {
     queryFn: getInvitationTemplateDurations,
   })
 
+  const createRequest = useRetryableCreate(createInvitationTemplateDuration)
   const { mutate: create, isPending: isCreating } = useMutation({
-    mutationFn: (payload: InvitationTemplateDurationPayload) => createInvitationTemplateDuration(payload),
+    mutationFn: createRequest.run,
     onSuccess: () => {
       toast.success("Duration created successfully")
       queryClient.invalidateQueries({ queryKey: queryKeys.invitationTemplateDurations.all })
@@ -91,6 +93,7 @@ export default function TemplateDurations() {
   })
 
   const openCreate = () => {
+    createRequest.reset()
     setForm(emptyForm())
     setFormError("")
     setModal({ type: "create" })

@@ -1,4 +1,5 @@
 import { getAccessToken, redirectToLogin, refreshAccessToken } from "@/lib/auth";
+import { fetchWithRetry } from "./fetch-retry";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
@@ -62,7 +63,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}, retried
   const method = (requestOptions.method ?? "GET").toUpperCase();
   const idempotencyKey = IDEMPOTENT_METHODS.has(method) ? retryKey ?? crypto.randomUUID() : undefined;
 
-  const response = await fetch(buildUrl(path, params), {
+  const send = () => fetch(buildUrl(path, params), {
     ...requestOptions,
     headers: {
       Accept: "application/json",
@@ -73,6 +74,7 @@ async function request<T>(path: string, options: ApiRequestOptions = {}, retried
     },
     body: isFormData ? body : body === undefined ? undefined : JSON.stringify(body),
   });
+  const response = idempotencyKey ? await fetchWithRetry(send, requestOptions.signal) : await send();
   if (!response.ok && response.status === 401) {
     if (!retried) {
       // A different tab may already have replaced the token used by this request.

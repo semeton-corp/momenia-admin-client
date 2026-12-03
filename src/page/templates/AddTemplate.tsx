@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect, useMemo } from "react"
 import { useNavigate } from "react-router-dom"
 import { useMutation } from "@tanstack/react-query"
 import { createInvitationTemplate } from "@/api/cms/invitation-templates"
+import { useRetryableCreate } from "@/api/use-retryable-create"
 import { getInvitationTemplateCategories, type InvitationTemplateCategory } from "@/api/cms/invitation-template-categories"
 import { getInvitationTemplateTags } from "@/api/cms/invitation-template-tags"
 import { uploadObjectWithPresignedUrl } from "@/api/objects"
@@ -667,10 +668,11 @@ export default function AddTemplate() {
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState<"draft" | "active" | "inactive">("draft")
 
+  const createRequest = useRetryableCreate(createInvitationTemplate)
   const createMutation = useMutation({
-    mutationFn: createInvitationTemplate,
+    mutationFn: createRequest.run,
     onSuccess: () => { navigate("/templates") },
-    onError: () => { setSaving(false); setSubmitError("Failed to save template. Please try again.") },
+    onError: (error) => { setSaving(false); setSubmitError(error.message || "Failed to save template. Please try again.") },
   })
 
   // ── Form helpers ────────────────────────────────────────────────────────────
