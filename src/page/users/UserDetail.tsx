@@ -178,7 +178,7 @@ export default function UserDetail() {
                         <td className="px-4 py-3 text-right">
                           {template.slug ? (
                             <a
-                              href={`/${template.slug}`}
+                              href={`http://${import.meta.env.MODE === "staging" ? "staging." : ""}momenia.id/en/invitation/${template.slug}`}
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 text-sm text-foreground underline-offset-4 hover:underline"
