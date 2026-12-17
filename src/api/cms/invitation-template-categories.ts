@@ -6,7 +6,7 @@ export type InvitationTemplateCategory = {
 }
 
 export function getInvitationTemplateCategories(keyword?: string) {
-  return apiClient.get<InvitationTemplateCategory[]>("/api/v1/invitation-templates/categories", {
+  return apiClient.get<{ data: InvitationTemplateCategory[] }>("/api/v1/invitation-templates/categories", {
     params: keyword ? { keyword } : undefined,
-  })
+  }).then((response) => response.data)
 }

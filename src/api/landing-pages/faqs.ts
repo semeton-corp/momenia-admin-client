@@ -19,7 +19,7 @@ export type UpdateFaqBatchItem = {
 export type UpdateFaqBatchPayload = UpdateFaqBatchItem[];
 
 export function getFaqs() {
-  return apiClient.get<FaqResponseItem[]>("/api/v1/landing-pages/faqs");
+  return apiClient.get<{ data: FaqResponseItem[] }>("/api/v1/landing-pages/faqs").then((response) => response.data);
 }
 
 export function updateFaqsBatch(payload: UpdateFaqBatchPayload) {

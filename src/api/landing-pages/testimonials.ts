@@ -21,9 +21,9 @@ export type UpdateTestimonialsBatchItem = {
 export type UpdateTestimonialsBatchPayload = UpdateTestimonialsBatchItem[];
 
 export function getTestimonials() {
-  return apiClient.get<TestimonialResponseItem[]>(
+  return apiClient.get<{ data: TestimonialResponseItem[] }>(
     "/api/v1/landing-pages/testimonials",
-  );
+  ).then((response) => response.data);
 }
 
 export function updateTestimonialsBatch(

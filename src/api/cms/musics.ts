@@ -25,7 +25,7 @@ export type MusicPayload = {
 };
 
 export function getMusics() {
-  return apiClient.get<Music[]>("/api/v1/musics");
+  return apiClient.get<{ data: Music[] }>("/api/v1/musics").then((response) => response.data);
 }
 
 export function getMusicCategories(keyword?: string) {

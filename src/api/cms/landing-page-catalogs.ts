@@ -16,7 +16,7 @@ export type CatalogBatchItem = {
 }
 
 export function getLandingPageCatalogs() {
-  return apiClient.get<LandingPageCatalog[]>("/api/v1/landing-pages/catalogs")
+  return apiClient.get<{ data: LandingPageCatalog[] }>("/api/v1/landing-pages/catalogs").then((response) => response.data)
 }
 
 export function saveLandingPageCatalogsBatch(items: CatalogBatchItem[]) {
