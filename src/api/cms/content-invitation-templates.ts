@@ -46,9 +46,9 @@ export function getContentInvitationTemplateFolderBrowser(
 }
 
 export function getContentInvitationTemplateFolderTree() {
-  return apiClient.get<ContentInvitationTemplateFolderTree[]>(
+  return apiClient.get<{ data: ContentInvitationTemplateFolderTree[] }>(
     "/api/v1/content-invitation-template-folders/tree",
-  );
+  ).then((response) => response.data);
 }
 
 export function createContentInvitationTemplate(

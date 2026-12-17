@@ -18,7 +18,7 @@ export type InvitationTemplateDurationPayload = {
 }
 
 export function getInvitationTemplateDurations() {
-  return apiClient.get<InvitationTemplateDuration[]>("/api/v1/invitation-template-durations")
+  return apiClient.get<{ data: InvitationTemplateDuration[] }>("/api/v1/invitation-template-durations").then((response) => response.data)
 }
 
 export function getInvitationTemplateDurationById(id: string) {

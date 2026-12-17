@@ -21,7 +21,7 @@ export type UpdateFeatureBatchItem = {
 export type UpdateFeatureBatchPayload = UpdateFeatureBatchItem[];
 
 export function getFeatures() {
-    return apiClient.get<FeatureResponseItem[]>("/api/v1/landing-pages/features")
+    return apiClient.get<{ data: FeatureResponseItem[] }>("/api/v1/landing-pages/features").then((response) => response.data)
 }
 
 export function updateFeatureBatch(payload: UpdateFeatureBatchPayload) {
